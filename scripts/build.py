@@ -117,6 +117,17 @@ def read_post(date: str, with_guidelines: bool = False) -> dict:
             "rows": t.get("rows", []),
         })
 
+    # small landing page so /posts/<date>/ opens the viewer on that date
+    (folder / "index.html").write_text(
+        "<!DOCTYPE html>\n<html lang=\"ko\"><head><meta charset=\"utf-8\">"
+        f"<meta http-equiv=\"refresh\" content=\"0; url=../../#{date}\">"
+        f"<title>{date}</title></head><body>"
+        f"<p><a href=\"../../#{date}\">글 보기</a> · "
+        f"<a href=\"draft.md\">draft.md</a> · <a href=\"post.json\">post.json</a></p>"
+        "</body></html>\n",
+        encoding="utf-8",
+    )
+
     post = {
         "date": date,
         "title": title,

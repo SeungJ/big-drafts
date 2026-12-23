@@ -43,13 +43,13 @@ python3 scripts/build.py import 2026-12-24 /path/to/draft-folder /path/to/table-
 # 2) (원고를 고쳐 넣은 경우) 인덱스만 다시 만들기
 python3 scripts/build.py
 
-# 3) 배포
-git add -A && git commit -m "posts: 2026-12-24" && git push origin main
+# 3) 배포 (Pages가 gh-pages 브랜치를 바라보므로 두 브랜치 모두 올립니다)
+git add -A && git commit -m "posts: 2026-12-24" && git push origin main && git push origin main:gh-pages
 ```
 
 `build.py`는 ① `draft.md`의 상대 이미지 경로를 GitHub Pages 절대 URL로 바꾸고
 ② 각 `posts/<날짜>/post.json`, 루트 `posts.json`, `latest.json`, `latest.md`를 다시 만듭니다.
-GitHub Pages는 `main` 브랜치 루트(`/`)에서 바로 배포됩니다(보통 푸시 후 1분 안에 반영).
+GitHub Pages는 `gh-pages` 브랜치 루트(`/`)에서 배포됩니다(`main`과 같은 내용이고, `main`을 푸시한 뒤 `main:gh-pages`로 한 번 더 올리면 됩니다). 보통 푸시 후 1분 안에 반영됩니다.
 
 ## 공개 범위
 
