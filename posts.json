@@ -1,0 +1,26 @@
+{
+  "site_title": "블로그 원고 허브",
+  "site_url": "https://seungj.github.io/big-drafts/",
+  "updated_at": "2026-12-24T07:59:31+09:00",
+  "latest": "2026-12-23",
+  "posts": [
+    {
+      "date": "2026-12-23",
+      "title": "보신각 제야의 종 2026, 23시 15분 시작…종각역 대신 어디서 내릴까",
+      "page_url": "https://seungj.github.io/big-drafts/posts/2026-12-23/",
+      "post_json_url": "https://seungj.github.io/big-drafts/posts/2026-12-23/post.json",
+      "draft_md_url": "https://seungj.github.io/big-drafts/posts/2026-12-23/draft.md",
+      "images": 3,
+      "tables": 3
+    },
+    {
+      "date": "2026-12-22",
+      "title": "명동대성당 성탄 미사 23시로 빨라져, 성탄마켓·미디어파사드·주차",
+      "page_url": "https://seungj.github.io/big-drafts/posts/2026-12-22/",
+      "post_json_url": "https://seungj.github.io/big-drafts/posts/2026-12-22/post.json",
+      "draft_md_url": "https://seungj.github.io/big-drafts/posts/2026-12-22/draft.md",
+      "images": 3,
+      "tables": 3
+    }
+  ]
+}

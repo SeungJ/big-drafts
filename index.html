@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>블로그 원고 허브</title>
+<meta name="description" content="네이버 블로그 공개용 원고와 AI 연출 이미지·표 이미지를 날짜별로 보는 공유 페이지" />
+<style>
+  :root {
+    --bg: #f5f3ec;
+    --paper: #ffffff;
+    --soft: #f1eee5;
+    --ink: #1b1d21;
+    --sub: #63676e;
+    --line: #e4e0d5;
+    --accent: #2e6b50;
+    --accent-soft: #e4f0e9;
+    --hl: #ffe985;
+    --shadow: 0 2px 14px rgba(40, 36, 20, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121417;
+      --paper: #1b1e23;
+      --soft: #232830;
+      --ink: #eceef2;
+      --sub: #9aa1ab;
+      --line: #2e343c;
+      --accent: #6ec99c;
+      --accent-soft: rgba(110, 201, 156, 0.14);
+      --hl: #5d4f12;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: inherit; }
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-in {
+    max-width: 1180px; margin: 0 auto; padding: 11px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; flex-direction: column; line-height: 1.35; }
+  .brand b { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand span { font-size: 11.5px; color: var(--sub); }
+  .top-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .top-links a {
+    font-size: 12.5px; text-decoration: none; color: var(--sub);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; background: var(--paper);
+  }
+  .top-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .layout {
+    max-width: 1180px; margin: 0 auto; padding: 22px 20px 64px;
+    display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 26px; align-items: start;
+  }
+  .side { position: sticky; top: 68px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 86px); overflow: auto; padding-bottom: 4px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 10px; font-size: 11.5px; font-weight: 800; color: var(--sub); letter-spacing: 0.06em; }
+  #postList { display: flex; flex-direction: column; gap: 5px; }
+  .post-item {
+    text-align: left; width: 100%; padding: 9px 11px; border-radius: 11px;
+    border: 1px solid transparent; background: transparent; color: var(--ink);
+    cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit;
+  }
+  .post-item .d { font-size: 11.5px; color: var(--sub); font-variant-numeric: tabular-nums; display: flex; gap: 6px; align-items: center; }
+  .post-item .d .new { color: var(--accent); font-weight: 800; font-size: 10.5px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; padding: 0 6px; }
+  .post-item .t { font-size: 13px; font-weight: 600; line-height: 1.45; }
+  .post-item:hover:not(.active) { background: var(--soft); }
+  .post-item.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  .bud-url { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 9px; padding: 6px 8px; margin-top: 6px; }
+  .bud-url .k { font-size: 10.5px; font-weight: 800; color: var(--accent); width: 44px; flex: none; }
+  .bud-url code { font-size: 10.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sub); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .bud-url button { padding: 4px 8px; font-size: 11px; border-radius: 7px; flex: none; }
+  .bud-help { font-size: 11.5px; color: var(--sub); line-height: 1.55; margin: 8px 2px 0; }
+
+  button, .btn {
+    font: inherit; font-size: 13px; line-height: 1.4; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink); padding: 8px 12px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; transition: border-color .12s, background .12s, color .12s;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  button.primary:hover { filter: brightness(1.06); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #10231a; } }
+
+  .post-head { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px 18px; box-shadow: var(--shadow); }
+  .post-date { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .post-date .badge { background: var(--accent-soft); color: var(--accent); font-weight: 800; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; }
+  h1.post-title { margin: 10px 0 16px; font-size: clamp(21px, 2.5vw, 26px); line-height: 1.42; letter-spacing: -0.015em; font-weight: 800; word-break: keep-all; }
+  .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .article { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 30px clamp(18px, 4.2vw, 42px) 34px; margin-top: 16px; box-shadow: var(--shadow); }
+  .article > :first-child { margin-top: 0; }
+  .article h2 {
+    font-size: clamp(17.5px, 1.9vw, 19.5px); margin: 2.2em 0 0.75em; padding-left: 12px;
+    border-left: 4px solid var(--accent); line-height: 1.45; font-weight: 800; letter-spacing: -0.01em; word-break: keep-all;
+  }
+  .article p { margin: 0 0 1.08em; font-size: 16.2px; word-break: keep-all; overflow-wrap: anywhere; }
+  .article strong { font-weight: 700; background: linear-gradient(to top, var(--hl) 54%, transparent 54%); padding: 0 1px; }
+  .article em { font-style: normal; color: var(--sub); }
+  .article p.note { color: var(--sub); font-size: 14.5px; }
+  .article ul.plain-list { list-style: none; padding: 0; margin: 0 0 1.1em; }
+  .article ul.plain-list li { margin: 0 0 0.38em; font-size: 16px; padding-left: 1.4em; text-indent: -1.4em; word-break: keep-all; overflow-wrap: anywhere; }
+  .article ul.plain-list li:last-child { margin-bottom: 0; }
+  .article figure { margin: 1.7em 0 1.9em; }
+  .article figure img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); }
+  .article figcaption { text-align: center; font-size: 12.5px; color: var(--sub); margin-top: 9px; }
+  .table-scroll { overflow-x: auto; margin: 1.05em 0 1.7em; border: 1px solid var(--line); border-radius: 12px; -webkit-overflow-scrolling: touch; }
+  .table-scroll table { border-collapse: collapse; width: 100%; font-size: 14.3px; line-height: 1.6; margin: 0; }
+  .table-scroll th { text-align: left; padding: 10px 12px; background: var(--soft); border-bottom: 1px solid var(--line); font-weight: 700; white-space: nowrap; }
+  .table-scroll td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; min-width: 72px; }
+  .table-scroll tr:first-child td { border-top: none; }
+
+  .assets { margin-top: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px 22px; box-shadow: var(--shadow); }
+  .assets h2 { margin: 0 0 3px; font-size: 16.5px; letter-spacing: -0.01em; }
+  .assets .hint { margin: 0 0 14px; font-size: 12.5px; color: var(--sub); }
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 13px; }
+  .asset { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .asset a.pic { display: block; background: var(--soft); }
+  .asset img { width: 100%; height: auto; display: block; }
+  .asset .m { padding: 9px 11px 10px; font-size: 11.5px; color: var(--sub); line-height: 1.5; display: flex; flex-direction: column; gap: 3px; }
+  .asset .m b { color: var(--ink); font-size: 12.5px; font-weight: 700; word-break: keep-all; }
+  .asset .m .u { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .asset .m .u a { color: var(--accent); text-decoration: none; }
+
+  details.guide { margin-top: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; box-shadow: var(--shadow); }
+  details.guide summary { cursor: pointer; font-weight: 800; font-size: 15px; list-style-position: inside; }
+  details.guide h4 { margin: 14px 0 4px; font-size: 13px; color: var(--accent); }
+  details.guide p, details.guide li { font-size: 13.5px; color: var(--sub); margin: 0 0 5px; line-height: 1.65; }
+  details.guide ul { margin: 0; padding-left: 18px; }
+
+  .state { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; color: var(--sub); font-size: 14px; }
+  .state a { color: var(--accent); }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(12px);
+    background: #1d2127; color: #fff; padding: 9px 17px; border-radius: 999px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 99; box-shadow: 0 6px 24px rgba(0,0,0,.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  footer.foot { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; font-size: 11.5px; color: var(--sub); text-align: center; }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; padding: 14px 12px 48px; gap: 14px; }
+    .side { position: static; max-height: none; overflow: visible; }
+    #postList { flex-direction: row; overflow-x: auto; gap: 7px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .post-item { flex: 0 0 auto; max-width: 250px; border: 1px solid var(--line); background: var(--paper); }
+    .bud-card .bud-extra { display: none; }
+    .top-in { padding: 10px 14px; }
+    .post-head { padding: 18px 18px 15px; }
+    .article { padding: 22px 17px 26px; }
+    .article p { font-size: 15.8px; }
+    .assets { padding: 17px 16px 18px; }
+    .asset-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  }
+  @media print {
+    .top, .side, .actions, .toast, details.guide { display: none !important; }
+    body { background: #fff; }
+    .layout { display: block; padding: 0; }
+    .article, .post-head, .assets { border: none; box-shadow: none; padding: 0; margin: 0 0 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <b>📄 블로그 원고 허브</b>
+      <span>공개 원고 · AI 연출 이미지 · 표 이미지</span>
+    </div>
+    <nav class="top-links">
+      <a href="latest.md" target="_blank" rel="noopener">latest.md</a>
+      <a href="latest.json" target="_blank" rel="noopener">latest.json</a>
+      <a href="posts.json" target="_blank" rel="noopener">posts.json</a>
+      <a href="bud.md" target="_blank" rel="noopener">버드용 안내</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="card">
+      <h3>날짜별 원고</h3>
+      <nav id="postList" aria-label="날짜별 원고 목록"></nav>
+    </div>
+
+    <div class="card bud-card">
+      <h3>🐦 버드용 고정 주소</h3>
+      <div class="bud-url">
+        <span class="k">MD</span>
+        <code title="https://seungj.github.io/big-drafts/latest.md">…/big-drafts/latest.md</code>
+        <button type="button" id="copyMdUrl">복사</button>
+      </div>
+      <div class="bud-url">
+        <span class="k">JSON</span>
+        <code title="https://seungj.github.io/big-drafts/latest.json">…/big-drafts/latest.json</code>
+        <button type="button" id="copyJsonUrl">복사</button>
+      </div>
+      <p class="bud-help bud-extra">이 주소들은 늘 최신 글이에요. 날짜별 원고는 목록의 글을 열면 바뀌어요.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div id="state" class="state">원고를 불러오는 중…</div>
+
+    <div id="postView" hidden>
+      <section class="post-head">
+        <div class="post-date">
+          <span class="badge" id="dateBadge">—</span>
+          <span id="postDateText"></span>
+          <span id="latestMark" hidden>· 최신 글</span>
+        </div>
+        <h1 class="post-title" id="postTitle"></h1>
+        <div class="actions">
+          <button type="button" class="primary" id="copyBody">📋 원고 복사</button>
+          <button type="button" id="copyTitle">제목 복사</button>
+          <a class="btn" id="linkMd" target="_blank" rel="noopener">Markdown 원문</a>
+          <a class="btn" id="linkJson" target="_blank" rel="noopener">post.json</a>
+        </div>
+      </section>
+
+      <article class="article" id="articleBody"></article>
+
+      <section class="assets">
+        <h2>사진 · 표 이미지</h2>
+        <p class="hint">버드에게 넘길 때는 아래 이미지를 받거나, 각 이미지의 주소를 그대로 쓰면 돼요.</p>
+        <div class="asset-grid" id="assetGrid"></div>
+      </section>
+
+      <details class="guide" id="guideBox" hidden>
+        <summary>🐦 버드 임시저장 지침 요약</summary>
+        <div id="guideBody"></div>
+      </details>
+    </div>
+  </main>
+</div>
+
+<footer class="foot">공개 블로그 원고 전용 페이지 · GitHub Pages</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var BASE = "https://seungj.github.io/big-drafts/";
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { meta: null, doc: null, cache: {} };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function escAttr(s) { return esc(s).replace(/\n/g, " "); }
+
+  function fmtDate(date) {
+    var p = date.split("-").map(Number);
+    var wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+    return p[0] + "년 " + p[1] + "월 " + p[2] + "일 " + wd + "요일";
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+
+  function copyText(text, label) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? label + " 복사했어요" : "복사하지 못했어요");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(label + " 복사했어요"); }, fallback);
+    } else { fallback(); }
+  }
+
+  function inlineFormat(s) {
+    return esc(s)
+      .replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+  }
+
+  function splitRow(line) {
+    var t = line.trim();
+    if (t.charAt(0) === "|") t = t.slice(1);
+    if (t.charAt(t.length - 1) === "|") t = t.slice(0, -1);
+    return t.split("|").map(function (c) { return c.trim(); });
+  }
+  function isSepRow(cells) {
+    return cells.length > 0 && cells.every(function (c) { return /^:?-{2,}:?$/.test(c.replace(/\s/g, "")); });
+  }
+  function renderTable(rows) {
+    if (!rows.length) return "";
+    var head = splitRow(rows[0]);
+    var bodyStart = 1;
+    if (rows.length > 1 && isSepRow(splitRow(rows[1]))) bodyStart = 2;
+    var html = '<div class="table-scroll"><table><thead><tr>';
+    head.forEach(function (c) { html += "<th>" + inlineFormat(c) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    for (var i = bodyStart; i < rows.length; i++) {
+      if (isSepRow(splitRow(rows[i]))) continue;
+      var cells = splitRow(rows[i]);
+      html += "<tr>";
+      for (var j = 0; j < head.length; j++) html += "<td>" + inlineFormat(cells[j] == null ? "" : cells[j]) + "</td>";
+      html += "</tr>";
+    }
+    html += "</tbody></table></div>";
+    return html;
+  }
+
+  function renderMarkdown(md) {
+    var lines = String(md).replace(/\r\n?/g, "\n").split("\n");
+    var html = "";
+    var i = 0;
+    var reImage = /^!\[(.*?)\]\((.+?)\)\s*$/;
+    var reMarker = /^\[이미지\s*\d+\s*:.*\]$/;
+    var reSubhead = /^\[.+\]$/;
+    var reBullet = /^(▪|✔|☑|•)\s/;
+    var reNote = /^※\s/;
+
+    while (i < lines.length) {
+      var t = lines[i].trim();
+      if (!t) { i++; continue; }
+      if (t.indexOf("# ") === 0) { i++; continue; }
+      if (reMarker.test(t)) { i++; continue; }
+
+      if (t.charAt(0) === "|") {
+        var rows = [];
+        while (i < lines.length && lines[i].trim().charAt(0) === "|") { rows.push(lines[i]); i++; }
+        html += renderTable(rows);
+        continue;
+      }
+
+      var m = t.match(reImage);
+      if (m) {
+        var caption = "";
+        var j = i + 1;
+        while (j < lines.length && !lines[j].trim()) j++;
+        var capM = j < lines.length ? lines[j].trim().match(/^\*(.+)\*$/) : null;
+        if (capM) { caption = capM[1]; i = j + 1; } else { i++; }
+        html += '<figure><img src="' + escAttr(m[2]) + '" alt="' + escAttr(m[1] || caption) + '" loading="lazy" decoding="async">' +
+                (caption ? "<figcaption>" + esc(caption) + "</figcaption>" : "") + "</figure>";
+        continue;
+      }
+
+      if (reSubhead.test(t) && t.length <= 90) {
+        html += "<h2>" + inlineFormat(t) + "</h2>";
+        i++;
+        continue;
+      }
+
+      if (reBullet.test(t)) {
+        html += '<ul class="plain-list">';
+        while (i < lines.length && reBullet.test(lines[i].trim())) {
+          html += "<li>" + inlineFormat(lines[i].trim()) + "</li>";
+          i++;
+        }
+        html += "</ul>";
+        continue;
+      }
+
+      if (reNote.test(t)) {
+        html += '<p class="note">' + inlineFormat(t) + "</p>";
+        i++;
+        continue;
+      }
+
+      html += "<p>" + inlineFormat(t) + "</p>";
+      i++;
+    }
+    return html;
+  }
+
+  function renderList() {
+    var box = $("postList");
+    box.innerHTML = "";
+    state.meta.posts.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "post-item" + (state.doc && state.doc.date === p.date ? " active" : "");
+      b.setAttribute("data-date", p.date);
+      var isLatest = p.date === state.meta.latest;
+      b.innerHTML = '<span class="d">' + esc(p.date) + (isLatest ? '<span class="new">최신</span>' : "") + "</span>" +
+                    '<span class="t">' + esc(p.title) + "</span>";
+      b.addEventListener("click", function () { loadPost(p.date); });
+      box.appendChild(b);
+    });
+  }
+
+  function markActive() {
+    var items = document.querySelectorAll(".post-item");
+    for (var k = 0; k < items.length; k++) {
+      items[k].classList.toggle("active", !!state.doc && items[k].getAttribute("data-date") === state.doc.date);
+    }
+  }
+
+  function renderAssets(doc) {
+    var grid = $("assetGrid");
+    grid.innerHTML = "";
+    var n = 0;
+    (doc.images || []).forEach(function (im) {
+      n++;
+      var card = document.createElement("div");
+      card.className = "asset";
+      card.innerHTML =
+        '<a class="pic" href="' + escAttr(im.url) + '" target="_blank" rel="noopener"><img src="' + escAttr(im.url) + '" alt="' + escAttr(im.description || "") + '" loading="lazy" decoding="async"></a>' +
+        '<div class="m"><b>사진 ' + im.num + (im.description ? " · " + esc(im.description) : "") + "</b>" +
+        '<span class="u"><a href="' + escAttr(im.url) + '" target="_blank" rel="noopener">' + esc(im.url) + "</a></span></div>";
+      grid.appendChild(card);
+    });
+    (doc.tables || []).forEach(function (tb) {
+      n++;
+      var card = document.createElement("div");
+      card.className = "asset";
+      card.innerHTML =
+        '<a class="pic" href="' + escAttr(tb.url) + '" target="_blank" rel="noopener"><img src="' + escAttr(tb.url) + '" alt="' + escAttr("표 이미지: " + (tb.title || "")) + '" loading="lazy" decoding="async"></a>' +
+        '<div class="m"><b>표 ' + tb.num + (tb.title ? " · " + esc(tb.title) : "") + '</b><span class="u"><a href="' + escAttr(tb.url) + '" target="_blank" rel="noopener">' + esc(tb.url) + "</a></span></div>";
+      grid.appendChild(card);
+    });
+    if (!n) grid.innerHTML = '<p class="hint">첨부된 이미지가 없어요.</p>';
+  }
+
+  function renderGuide(g) {
+    var box = $("guideBox"), body = $("guideBody");
+    if (!g) { box.hidden = true; return; }
+    var h = "";
+    if (g.purpose) h += "<h4>목표</h4><p>" + esc(g.purpose) + "</p>";
+    if (g.title) h += "<h4>제목</h4><p>" + esc(g.title) + "</p>";
+    if (g.body && g.body.length) {
+      h += "<h4>본문 서식</h4><ul>";
+      g.body.forEach(function (l) { h += "<li>" + esc(l) + "</li>"; });
+      h += "</ul>";
+    }
+    if (g.images) h += "<h4>이미지</h4><p>" + esc(g.images) + "</p>";
+    if (g.tables) h += "<h4>표</h4><p>" + esc(g.tables) + "</p>";
+    if (g.finish) h += "<h4>마무리</h4><p>" + esc(g.finish) + "</p>";
+    body.innerHTML = h;
+    box.hidden = false;
+  }
+
+  function renderPost(doc) {
+    state.doc = doc;
+    $("state").hidden = true;
+    $("postView").hidden = false;
+
+    $("dateBadge").textContent = doc.date;
+    $("postDateText").textContent = fmtDate(doc.date);
+    $("latestMark").hidden = doc.date !== state.meta.latest;
+    $("postTitle").textContent = doc.title;
+
+    $("linkMd").href = doc.draft_md_url;
+    $("linkJson").href = doc.post_json_url;
+
+    $("articleBody").innerHTML = renderMarkdown(doc.body_markdown);
+    renderAssets(doc);
+    renderGuide(doc.writing_guidelines);
+    markActive();
+    document.title = doc.title + " · 블로그 원고 허브";
+  }
+
+  function loadPost(date) {
+    var meta = state.meta;
+    var post = meta.posts.filter(function (p) { return p.date === date; })[0] || meta.posts[0];
+    if (!post) { showError(); return; }
+    if (state.cache[post.date]) { renderPost(state.cache[post.date]); updateHash(post.date); window.scrollTo({ top: 0 }); return; }
+    $("state").hidden = false;
+    $("state").textContent = "원고를 불러오는 중…";
+    $("postView").hidden = true;
+    var url = post.date === meta.latest ? "latest.json" : "post.json";
+    if (post.date !== meta.latest) url = post.post_json_url;
+    fetch(url, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (doc) {
+        state.cache[post.date] = doc;
+        renderPost(doc);
+        updateHash(post.date);
+        window.scrollTo({ top: 0 });
+      })
+      .catch(function (e) { showError(e); });
+  }
+
+  function updateHash(date) {
+    try { history.replaceState(null, "", "#" + date); } catch (e) {}
+  }
+
+  function showError(e) {
+    $("postView").hidden = true;
+    var s = $("state");
+    s.hidden = false;
+    s.innerHTML = "원고 데이터를 불러오지 못했어요. GitHub Pages 주소 <a href=\"" + BASE + "\">" + BASE + "</a> 로 열어 보세요." +
+      (e ? " <small>(" + esc(e.message || e) + ")</small>" : "");
+  }
+
+  function bindUrls() {
+    $("copyMdUrl").addEventListener("click", function () { copyText(BASE + "latest.md", "latest.md 주소"); });
+    $("copyJsonUrl").addEventListener("click", function () { copyText(BASE + "latest.json", "latest.json 주소"); });
+    $("copyTitle").addEventListener("click", function () { if (state.doc) copyText(state.doc.title, "제목"); });
+    $("copyBody").addEventListener("click", function () { if (state.doc) copyText(state.doc.body_markdown, "원고"); });
+  }
+
+  function boot() {
+    bindUrls();
+    fetch("posts.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (meta) {
+        state.meta = meta;
+        var hash = (location.hash || "").replace(/^#/, "");
+        var exists = meta.posts.some(function (p) { return p.date === hash; });
+        var date = exists ? hash : meta.latest;
+        renderList();
+        loadPost(date);
+      })
+      .catch(function (e) { showError(e); });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  window.addEventListener("hashchange", function () {
+    if (!state.meta) return;
+    var hash = (location.hash || "").replace(/^#/, "");
+    if (hash && (!state.doc || state.doc.date !== hash) && state.meta.posts.some(function (p) { return p.date === hash; })) {
+      loadPost(hash);
+    }
+  });
+})();
+</script>
+</body>
+</html>
