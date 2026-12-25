@@ -1,9 +1,18 @@
 {
   "site_title": "블로그 원고 허브",
   "site_url": "https://seungj.github.io/big-drafts/",
-  "updated_at": "2026-12-24T14:42:30+09:00",
-  "latest": "2026-12-24",
+  "updated_at": "2026-12-25T14:46:35+09:00",
+  "latest": "2026-12-25",
   "posts": [
+    {
+      "date": "2026-12-25",
+      "title": "서울역 주차장 요금과 KTX 30% 할인, 만차면 어디에 대야 할까",
+      "page_url": "https://seungj.github.io/big-drafts/posts/2026-12-25/",
+      "post_json_url": "https://seungj.github.io/big-drafts/posts/2026-12-25/post.json",
+      "draft_md_url": "https://seungj.github.io/big-drafts/posts/2026-12-25/draft.md",
+      "images": 3,
+      "tables": 0
+    },
     {
       "date": "2026-12-24",
       "title": "2027년 1월 1일 서울 해돋이, 아차산·하늘공원·응봉산 어디가 좋을까",

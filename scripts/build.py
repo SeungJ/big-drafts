@@ -33,8 +33,8 @@ WRITING_GUIDELINES = {
         "특수문자(✔, ▪, →, ※)는 그대로 유지한다.",
         "Q&A 섹션, 외부 URL 링크는 넣지 말고 추가로 생성하지도 않는다.",
     ],
-    "images": "AI 연출 이미지(최대 3장)는 본문의 [이미지 NN: ...] 표시 자리에 넣고, 바로 아래에 \"AI 생성 연출 이미지\" 캡션을 붙인다. 파일은 images[].url 에서 받는다.",
-    "tables": "표 이미지(최대 3장)는 본문의 표 자리에 tables[].url 이미지를 넣는다. 에디터 표로 직접 만들 수 있으면 tables[].title·headers·rows와 같은 내용으로 깔끔하게 만들어도 된다.",
+    "images": "AI 연출 이미지(최대 3장)는 본문의 [사진 N 위치] 또는 [이미지 NN: ...] 표시 자리에 넣고, 바로 아래에 \"AI로 생성한 연출 이미지입니다.\" 캡션을 붙인다. 파일은 images[].url 에서 받는다.",
+    "tables": "2026-12-25부터는 표를 사용하지 않는다(과거 글의 tables[].url이 있는 경우에만 표 이미지를 넣는다).",
     "finish": "임시저장이 끝나면 \"임시저장 완료\"라고만 알리고, 본문을 수정하거나 발행하지 않는다.",
 }
 
@@ -81,12 +81,24 @@ def read_post(date: str, with_guidelines: bool = False) -> dict:
     lines = text_abs.splitlines()
     title = next((l[2:].strip() for l in lines if l.startswith("# ")), date)
 
-    # image descriptions come from "[이미지 NN: 설명]" marker lines in the draft
+    # image descriptions come from "[이미지 NN: 설명]" or "[사진 N 위치]" + "캡션: ... (설명)"
     marker_desc = {}
-    for l in lines:
+    for idx, l in enumerate(lines):
         m = re.match(r"^\[이미지\s*(\d+)\s*:\s*(.+?)\]\s*$", l.strip())
         if m:
             marker_desc[int(m.group(1))] = m.group(2)
+            continue
+        m2 = re.match(r"^\[사진\s*(\d+)\s*위치\]\s*$", l.strip())
+        if m2:
+            num = int(m2.group(1))
+            desc = ""
+            for j in range(idx + 1, min(idx + 4, len(lines))):
+                cap = lines[j].strip()
+                if cap.startswith("캡션:"):
+                    pm = re.search(r"\((.+?)\)\s*$", cap)
+                    desc = pm.group(1).strip() if pm else cap.replace("캡션:", "", 1).strip()
+                    break
+            marker_desc[num] = desc
 
     images = []
     for i, f in enumerate(sorted(folder.glob("*-web.png")), start=1):
