@@ -1,9 +1,18 @@
 {
   "site_title": "블로그 원고 허브",
   "site_url": "https://seungj.github.io/big-drafts/",
-  "updated_at": "2026-12-25T14:46:35+09:00",
-  "latest": "2026-12-25",
+  "updated_at": "2026-12-26T14:42:18+09:00",
+  "latest": "2026-12-26",
   "posts": [
+    {
+      "date": "2026-12-26",
+      "title": "남이섬 겨울 윈터원더, 입장료 13,000원과 무료 눈썰매·배 시간표",
+      "page_url": "https://seungj.github.io/big-drafts/posts/2026-12-26/",
+      "post_json_url": "https://seungj.github.io/big-drafts/posts/2026-12-26/post.json",
+      "draft_md_url": "https://seungj.github.io/big-drafts/posts/2026-12-26/draft.md",
+      "images": 3,
+      "tables": 0
+    },
     {
       "date": "2026-12-25",
       "title": "서울역 주차장 요금과 KTX 30% 할인, 만차면 어디에 대야 할까",
